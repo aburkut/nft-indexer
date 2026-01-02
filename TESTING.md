@@ -78,7 +78,7 @@ test result: ok. 18 passed; 0 failed; 0 ignored
 **Easiest way - use the provided script:**
 
 ```bash
-./run-tests.sh
+./scripts/run-tests.sh
 ```
 
 This script will:
@@ -197,7 +197,7 @@ test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured
 To run integration tests:
 
 1. Ensure Docker is installed and running
-2. Run: `./run-tests.sh`
+2. Run: `./scripts/run-tests.sh`
 3. The script will start MongoDB, run tests, and cleanup automatically
 
 Or manually:
@@ -223,7 +223,7 @@ Or manually:
 - `src/lib.rs` - Library exports for testing
 - `TESTING.md` - This guide
 - `docker-compose.test.yml` - Test MongoDB configuration (port 27018)
-- `run-tests.sh` - Automated test runner script
+- `scripts/run-tests.sh` - Automated test runner script
 
 ### Modified Files:
 - `Cargo.toml` - Added dev-dependencies (uuid, wiremock, serial_test) and lib target

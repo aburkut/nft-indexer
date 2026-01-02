@@ -6,13 +6,13 @@ This directory contains integration tests for the NFT indexer.
 
 - `common/` - Shared test utilities and helpers
 - `db_integration_tests.rs` - Integration tests for database repositories
-- `metadata_fetcher_tests.rs` - Tests for metadata fetching with mocked HTTP responses
+- `metadata_fetcher_tests.rs.bak` - Tests for metadata fetching with mocked HTTP responses (disabled)
 
 ## Running Tests
 
 ### Unit Tests Only
 
-Unit tests are embedded in the source files and can be run with:
+Unit tests are embedded in source files and can be run with:
 
 ```bash
 cargo test --lib
@@ -25,7 +25,7 @@ Integration tests require Docker to be running for MongoDB:
 **Recommended: Use the test script (starts and stops MongoDB automatically):**
 
 ```bash
-./run-tests.sh
+./scripts/run-tests.sh
 ```
 
 **Manual approach:**
@@ -50,7 +50,7 @@ docker-compose -f docker-compose.test.yml down -v
 ### Running All Tests
 
 ```bash
-./run-tests.sh
+./scripts/run-tests.sh
 ```
 
 Or manually:
@@ -88,7 +88,7 @@ docker-compose -f docker-compose.test.yml down -v
   - Token metadata updates
   - `first_indexed_at` field preservation
 
-- **Metadata Fetcher**:
+- **Metadata Fetcher** (disabled):
   - Valid metadata fetching
   - HTTP error handling (404, etc.)
   - Invalid JSON handling

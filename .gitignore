@@ -35,3 +35,4 @@ cobertura.xml
 # Test artifacts
 *.rs.bak
 tests/**/*.rs.bak
+scripts/**/*.bak

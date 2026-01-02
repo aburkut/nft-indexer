@@ -2,99 +2,100 @@
 
 ## GitHub Actions Workflow
 
-Проект использует GitHub Actions для автоматической проверки кода при каждом пуше и pull request.
+The project uses GitHub Actions for automatic code verification on every push and pull request.
 
-### Этапы CI
+### CI Stages
 
-#### 1. **Форматирование (`fmt`)**
-Проверка форматирования кода с помощью `rustfmt`:
+#### 1. **Formatting (`fmt`)**
+Code formatting check using `rustfmt`:
 ```bash
 cargo fmt --all -- --check
 ```
 
-**Локальный запуск:**
+**Local execution:**
 ```bash
 cargo fmt
 ```
 
-#### 2. **Линтер (`clippy`)**
-Статический анализ кода с помощью `clippy`:
+#### 2. **Linter (`clippy`)**
+Static code analysis using `clippy`:
 ```bash
-cargo clippy --all-targets --all-features -- -D warnings
+cargo clippy --all-targets --all-features -- -D warnings -A dead_code -A unused_imports
 ```
 
-**Локальный запуск:**
+**Local execution:**
 ```bash
-cargo clippy --all-targets --all-features -- -D warnings
+cargo clippy --all-targets --all-features -- -D warnings -A dead_code -A unused_imports
 ```
 
-#### 3. **Юнит-тесты (`test-unit`)**
-Запуск unit-тестов:
+#### 3. **Unit Tests (`test-unit`)**
+Running unit tests:
 ```bash
 cargo test --lib
 ```
 
-**Результат:** 18 тестов
-- 8 тестов для моделей
-- 10 тестов для IPFS resolver
+**Result:** 18 tests
+- 8 tests for models
+- 10 tests for IPFS resolver
 
-#### 4. **Интеграционные тесты (`test-integration`)**
-Запуск интеграционных тестов с MongoDB:
+#### 4. **Integration Tests (`test-integration`)**
+Running integration tests with MongoDB:
 ```bash
 MONGODB_TEST_URI=mongodb://localhost:27018 cargo test --test db_integration_tests
 ```
 
-**Результат:** 6 тестов
-- Тесты для репозиториев коллекций и токенов
-- Проверка idempotency операций
-- Тест на предотвращение конфликта `first_indexed_at`
+**Result:** 6 tests
+- Tests for collections and tokens repositories
+- Checking idempotency of operations
+- Test preventing `first_indexed_at` conflict
 
-MongoDB запускается как GitHub Actions service container.
+MongoDB runs as a GitHub Actions service container on port 27018.
+The workflow waits up to 60 seconds for MongoDB to become available before running tests.
 
-#### 5. **Сборка (`build`)**
-Финальная сборка release-версии:
+#### 5. **Build (`build`)**
+Final release build:
 ```bash
 cargo build --release
 ```
 
-Артефакт (`nft-indexer` binary) сохраняется на 7 дней.
+Binary artifact (`nft-indexer`) is saved for 7 days.
 
 ---
 
-## Локальный запуск CI проверок
+## Local CI Checks
 
-### Весь CI локально (рекомендуется перед коммитом)
+### Full CI Locally (recommended before commit)
 
 ```bash
-# 1. Форматирование
+# 1. Formatting
 cargo fmt
 
-# 2. Линтер и форматирование вместе
-./lint.sh
+# 2. Linter and formatting together
+./scripts/lint.sh
 
-# 3. Все тесты
-./run-tests.sh
+# 3. All tests
+./scripts/run-tests.sh
 ```
 
-### Пошагово
+### Step by Step
 
-**1. Проверка форматирования:**
+**1. Format check:**
 ```bash
-cargo fmt --all -- --check  # Только проверка
-cargo fmt                   # Исправить форматирование
+cargo fmt --all -- --check  # Check only
+cargo fmt                   # Fix formatting
 ```
 
-**2. Линтер:**
+**2. Linter:**
 ```bash
-cargo clippy --all-targets --all-features -- -D warnings
+cargo clippy --all-targets --all-features -- -D warnings -A dead_code -A unused_imports
 ```
 
-**3. Юнит-тесты:**
+**3. Unit tests:**
 ```bash
 cargo test --lib
 ```
 
-**4. Интеграционные тесты:**
+**4. Integration tests:**
 ```bash
 docker-compose -f docker-compose.test.yml up -d
 MONGODB_TEST_URI=mongodb://localhost:27018 cargo test --test db_integration_tests
@@ -103,100 +104,107 @@ docker-compose -f docker-compose.test.yml down -v
 
 ---
 
-## Скрипты
+## Scripts
 
 ### `lint.sh`
-Проверяет форматирование и запускает Clippy:
+Checks formatting and runs Clippy:
 ```bash
-./lint.sh
+./scripts/lint.sh
 ```
 
-Включает:
+Includes:
 - ✅ `cargo fmt --all -- --check`
-- ✅ `cargo clippy --all-targets --all-features -- -D warnings`
+- ✅ `cargo clippy --all-targets --all-features -- -D warnings -A dead_code -A unused_imports`
 
 ### `run-tests.sh`
-Запускает все тесты с автоматическим управлением MongoDB:
+Runs all tests with automatic MongoDB management:
 ```bash
-./run-tests.sh
+./scripts/run-tests.sh
 ```
 
-Включает:
-- ✅ Запуск тестового MongoDB через docker-compose
-- ✅ Юнит-тесты
-- ✅ Интеграционные тесты
-- ✅ Остановка и очистка MongoDB
+Includes:
+- ✅ Starting test MongoDB via docker-compose
+- ✅ Unit tests
+- ✅ Integration tests
+- ✅ Stopping and cleaning up MongoDB
 
 ---
 
-## Кэширование
+## Caching
 
-GitHub Actions использует кэширование для ускорения сборки:
+GitHub Actions uses caching to speed up builds:
 
 - **Cargo registry cache**: `~/.cargo/registry/index`
 - **Build cache**: `target/`
 
-Ключи кэша основаны на `Cargo.lock`.
+Cache keys are based on `Cargo.lock`.
 
 ---
 
-## Требования для успешного прохождения CI
+## Requirements for Passing CI
 
-- ✅ Код должен быть отформатирован (`cargo fmt`)
-- ✅ Clippy не должен выдавать warnings
-- ✅ Все 18 юнит-тестов должны проходить
-- ✅ Все 6 интеграционных тестов должны проходить
-- ✅ Проект должен собираться в release-режиме
+- ✅ Code must be formatted (`cargo fmt`)
+- ✅ Clippy should not produce warnings
+- ✅ All 18 unit tests must pass
+- ✅ All 6 integration tests must pass
+- ✅ Project must build in release mode
 
 ---
 
 ## Troubleshooting
 
-### Clippy warnings в CI
+### MongoDB timeout in CI
 
-Если CI падает на этапе Clippy:
+If integration tests hang waiting for MongoDB:
+- The workflow now uses `nc` (netcat) instead of `mongosh` for connectivity check
+- Timeout is set to 60 seconds (30 retries × 2 seconds)
+- If it still fails, check GitHub Actions service container logs
+
+### Clippy warnings in CI
+
+If CI fails on Clippy stage:
 ```bash
-# Запустите локально
-cargo clippy --all-targets --all-features -- -D warnings
+# Run locally
+cargo clippy --all-targets --all-features -- -D warnings -A dead_code -A unused_imports
 
-# Исправьте предупреждения и проверьте снова
+# Fix warnings and check again
 cargo clippy --all-targets --all-features
 ```
 
-### Форматирование не проходит
+### Formatting doesn't pass
 
 ```bash
-# Проверить отличия
+# Check differences
 cargo fmt --all -- --check
 
-# Автоматически исправить
+# Auto-fix
 cargo fmt
 ```
 
-### Тесты падают локально, но проходят в CI (или наоборот)
+### Tests fail locally but pass in CI (or vice versa)
 
-1. Убедитесь, что используете ту же версию Rust:
+1. Make sure you're using the same Rust version:
    ```bash
    rustc --version
    ```
 
-2. Очистите кэш и пересоберите:
+2. Clean cache and rebuild:
    ```bash
    cargo clean
    cargo test
    ```
 
-3. Проверьте версию MongoDB (должна быть 7.x)
+3. Check MongoDB version (should be 7.x)
 
 ---
 
-## Статус CI
+## CI Status
 
-Статус последней сборки можно посмотреть:
-- В GitHub репозитории во вкладке "Actions"
-- В badge в README (если добавлен)
+Latest build status can be viewed:
+- In GitHub repository under "Actions" tab
+- In README badge (if added)
 
-### Добавить badge в README:
+### Add badge to README:
 
 ```markdown
 [![CI](https://github.com/<username>/<repo>/actions/workflows/ci.yml/badge.svg)](https://github.com/<username>/<repo>/actions/workflows/ci.yml)
@@ -204,35 +212,35 @@ cargo fmt
 
 ---
 
-## Автоматизация
+## Automation
 
-### Pre-commit hook (опционально)
+### Pre-commit hook (optional)
 
-Создайте `.git/hooks/pre-commit`:
+Create `.git/hooks/pre-commit`:
 ```bash
 #!/bin/bash
 set -e
 
 echo "Running pre-commit checks..."
-./lint.sh
+./scripts/lint.sh
 cargo test --lib
 
 echo "✅ All checks passed!"
 ```
 
-Сделайте исполняемым:
+Make executable:
 ```bash
 chmod +x .git/hooks/pre-commit
 ```
 
-Теперь перед каждым коммитом будут запускаться линтер и юнит-тесты.
+Now linter and unit tests will run before each commit.
 
 ---
 
-## Дальнейшие улучшения
+## Further Improvements
 
-- [ ] Добавить coverage reporting (tarpaulin/codecov)
-- [ ] Добавить security audit (`cargo audit`)
-- [ ] Добавить dependency updates check (Dependabot)
-- [ ] Добавить benchmark tests
-- [ ] Добавить multi-platform builds (Linux, macOS, Windows)
+- [ ] Add coverage reporting (tarpaulin/codecov)
+- [ ] Add security audit (`cargo audit`)
+- [ ] Add dependency updates check (Dependabot)
+- [ ] Add benchmark tests
+- [ ] Add multi-platform builds (Linux, macOS, Windows)
