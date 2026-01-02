@@ -1,0 +1,45 @@
+[network]
+# RPC endpoint URL for the EVM-compatible network
+rpc_url = "http://localhost:8545"
+# Chain ID (1 = Ethereum Mainnet, 137 = Polygon, 56 = BSC, etc.)
+chain_id = 1
+# Starting block number for indexing
+start_block = 15452821
+
+
+# Number of blocks to process in one batch
+batch_size = 100
+# Number of block confirmations to wait before processing
+confirmations = 12
+
+[mongodb]
+# MongoDB connection URI
+uri = "mongodb://admin:password@mongodb:27017"
+# Database name
+database = "nft_indexer"
+# Collection names
+collections_collection = "collections"
+tokens_collection = "tokens"
+blocks_collection = "indexer_state"
+
+[ipfs]
+# IPFS gateway URL for fetching metadata
+gateway_url = "https://ipfs.io/ipfs/"
+# Timeout for metadata fetching (seconds)
+timeout_seconds = 30
+# Maximum number of retries for failed requests
+max_retries = 3
+
+[indexer]
+# Optional: specific contract addresses to index (empty = index all)
+target_contracts = []
+# Number of concurrent metadata fetch workers
+metadata_workers = 10
+# Interval to check for new blocks (milliseconds)
+poll_interval_ms = 5000
+
+[logging]
+# Log level: trace, debug, info, warn, error
+level = "info"
+# Log format: json or pretty
+format = "json"

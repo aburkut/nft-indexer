@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: nft-indexer-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+    networks:
+      - nft-indexer-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+  nft-indexer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nft-indexer-app
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      # Network configuration
+      NETWORK__RPC_URL: ${NETWORK__RPC_URL:-http://localhost:8545}
+      NETWORK__CHAIN_ID: ${NETWORK__CHAIN_ID:-1}
+      NETWORK__START_BLOCK: ${NETWORK__START_BLOCK:-0}
+      NETWORK__BATCH_SIZE: ${NETWORK__BATCH_SIZE:-1000}
+      NETWORK__CONFIRMATIONS: ${NETWORK__CONFIRMATIONS:-12}
+
+      # MongoDB configuration
+      MONGODB__URI: mongodb://admin:password@mongodb:27017
+      MONGODB__DATABASE: ${MONGODB__DATABASE:-nft_indexer}
+      MONGODB__COLLECTIONS_COLLECTION: ${MONGODB__COLLECTIONS_COLLECTION:-collections}
+      MONGODB__TOKENS_COLLECTION: ${MONGODB__TOKENS_COLLECTION:-tokens}
+      MONGODB__BLOCKS_COLLECTION: ${MONGODB__BLOCKS_COLLECTION:-indexer_state}
+
+      # IPFS configuration
+      IPFS__GATEWAY_URL: ${IPFS__GATEWAY_URL:-https://ipfs.io/ipfs/}
+      IPFS__TIMEOUT_SECONDS: ${IPFS__TIMEOUT_SECONDS:-30}
+      IPFS__MAX_RETRIES: ${IPFS__MAX_RETRIES:-3}
+
+      # Indexer configuration
+      INDEXER__METADATA_WORKERS: ${INDEXER__METADATA_WORKERS:-10}
+      INDEXER__POLL_INTERVAL_MS: ${INDEXER__POLL_INTERVAL_MS:-5000}
+
+      # Logging configuration
+      RUST_LOG: ${RUST_LOG:-info}
+      LOGGING__LEVEL: ${LOGGING__LEVEL:-info}
+      LOGGING__FORMAT: ${LOGGING__FORMAT:-json}
+    networks:
+      - nft-indexer-network
+    volumes:
+      # Mount config directory for easy configuration updates
+      - ./config:/app/config:ro
+
+networks:
+  nft-indexer-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+    driver: local
+  mongodb_config:
+    driver: local

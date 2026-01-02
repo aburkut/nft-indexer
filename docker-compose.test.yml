@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  mongodb-test:
+    image: mongo:7
+    container_name: nft-indexer-test-mongodb
+    ports:
+      - "27018:27017"
+    environment:
+      MONGO_INITDB_DATABASE: test_nft_indexer
+    tmpfs:
+      - /data/db
+    command: --quiet
